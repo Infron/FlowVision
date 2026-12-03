@@ -44,6 +44,17 @@ extension ViewController {
         let characters = (event.charactersIgnoringModifiers ?? "").lowercased()
         let specialKey = event.specialKey ?? .f30
 
+        // 检查按键是否是 1~9 键，并设置 Finder 标签
+        // Check if key is 1~9 without modifiers and toggle Finder tags.
+        // This takes precedence over quick search and window shortcuts when the collection view is focused.
+        if publicVar.isKeyEventEnabled && ["1","2","3","4","5","6","7","8","9"].contains(characters) && noModifierKey {
+            if publicVar.isCollectionViewFirstResponder {
+                let index = Int(characters)! - 1
+                handleToggleFinderTag(FinderTag.all[index].name)
+                return nil
+            }
+        }
+
         // 把按键信息打印出来，用于调试不同键盘的键值差异
         var modifierStrings: [String] = []
         if isCommandPressed { modifierStrings.append("Command") }
@@ -593,16 +604,6 @@ extension ViewController {
                             return nil
                         }
                     }
-                }
-            }
-
-            // 检查按键是否是 Command+1~9 键
-            // Check if key is Command+1~9
-            if ["1","2","3","4","5","6","7","8","9"].contains(characters) && isOnlyCommandPressed {
-                if publicVar.isCollectionViewFirstResponder {
-                    let index = Int(characters)! - 1
-                    handleToggleFinderTag(FinderTag.all[index].name)
-                    return nil
                 }
             }
 

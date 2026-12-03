@@ -398,7 +398,7 @@ extension NSMenu {
         for (i, tag) in allTags.enumerated() {
             let item = finderTagMenu.addItem(withTitle: NSLocalizedString(tag.name, comment: ""), action: NSSelectorFromString("actToggleFinderTag:"), keyEquivalent: (i + 1 <= 9) ? "\(i + 1)" : "")
             item.target = target
-            item.keyEquivalentModifierMask = [.command]
+            item.keyEquivalentModifierMask = []
             item.representedObject = tag.name
             if activeTagNames.contains(tag.name) {
                 item.state = .on
