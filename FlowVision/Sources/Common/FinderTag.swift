@@ -17,8 +17,30 @@ struct FinderTag {
     static let defaultLabelColor: NSColor = NSColor.white
     static let defaultDotImage: NSImage = makeDotImage(for: defaultLabelColor)
     
+    // File tag names retain the language used when the tags were created.
+    // NSWorkspace labels follow the current app language, so also recognize
+    // the canonical English names used by existing files.
+    private static let canonicalSystemColorIndices: [String: Int] = [
+        "gray": 1,
+        "green": 2,
+        "purple": 3,
+        "blue": 4,
+        "yellow": 5,
+        "red": 6,
+        "orange": 7,
+    ]
+
+    private static func canonicalSystemColorIndex(for name: String) -> Int? {
+        canonicalSystemColorIndices[name.lowercased()]
+    }
+
     var isSystemColorLabel: Bool {
-        FinderTag.systemColorLabels.contains { $0.name == name }
+        if FinderTag.canonicalSystemColorIndex(for: name) != nil {
+            return true
+        }
+        return FinderTag.systemColorLabels.contains {
+            $0.name.caseInsensitiveCompare(name) == .orderedSame
+        }
     }
 
     var color: NSColor {
@@ -66,7 +88,18 @@ struct FinderTag {
     }
 
     static func byName(_ name: String) -> FinderTag? {
-        all.first { $0.name == name } ?? FinderTag(name: name, colorIndex: nil)
+        if let configuredTag = all.first(where: { $0.name == name }) {
+            return configuredTag
+        }
+        if let colorIndex = canonicalSystemColorIndex(for: name) {
+            return FinderTag(name: name, colorIndex: colorIndex)
+        }
+        if let systemTag = systemColorLabels.first(where: {
+            $0.name.caseInsensitiveCompare(name) == .orderedSame
+        }) {
+            return systemTag
+        }
+        return FinderTag(name: name, colorIndex: nil)
     }
     
     static func makeDotImage(for color: NSColor) -> NSImage {
